@@ -492,3 +492,29 @@ class SearchConsoleVerification(unittest.TestCase):
     def test_home_has_bing_site_verification(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertRegex(html, r'<meta name="msvalidate.01" content="[A-Za-z0-9_-]{16,}">')
+
+
+class FooterCopyright(unittest.TestCase):
+    """Hand-written pages and both locales carry the same owner and year as the generated pages."""
+
+    HAND = ("index.html", "contact.html", "privacy.html", "terms.html")
+
+    def generated_year_and_owner(self):
+        text = (ROOT / "faq" / "index.html").read_text(encoding="utf-8")
+        m = re.search(r'class="footer-copyright">&copy; (\d{4}) (App Skies Software Limited)', text)
+        self.assertIsNotNone(m)
+        return m.group(1), m.group(2)
+
+    def test_hand_written_pages_match_generated_footer(self):
+        year, owner = self.generated_year_and_owner()
+        for name in self.HAND:
+            html = (ROOT / name).read_text(encoding="utf-8")
+            line = re.search(r'class="footer-copyright">(.*?)</p>', html).group(1)
+            self.assertIn(f"{year} {owner}", line, name)
+            self.assertNotIn("2024", line, name)
+
+    def test_locales_match_generated_footer(self):
+        year, owner = self.generated_year_and_owner()
+        for lang in ("en", "ar"):
+            text = json.loads((ROOT / "locales" / f"{lang}.json").read_text(encoding="utf-8"))["footer"]["copyright"]
+            self.assertTrue(text.startswith(f"{year} {owner}"), (lang, text))
