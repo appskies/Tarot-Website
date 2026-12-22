@@ -418,3 +418,33 @@ class Comparison(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HomePrivacyClaim(unittest.TestCase):
+    """The home page must not promise more than privacy.html does (Workr 14EB99BE).
+
+    privacy.html lists the services that receive data (AI, attribution, analytics),
+    so "we never share ... with third parties" is false. "Never sell" is what it promises."""
+
+    def texts(self):
+        en = json.loads((ROOT / "locales" / "en.json").read_text(encoding="utf-8"))
+        ar = json.loads((ROOT / "locales" / "ar.json").read_text(encoding="utf-8"))
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        return en["whyZodya"]["private"]["description"], ar["whyZodya"]["private"]["description"], html
+
+    def test_no_never_share_claim(self):
+        en, ar, html = self.texts()
+        for text in (en, html):
+            self.assertNotIn("never share your personal information", text)
+            self.assertNotIn("completely confidential", text)
+        self.assertNotIn("لا نشارك معلوماتك الشخصية مع أطراف ثالثة", ar)
+
+    def test_claims_match_the_policy(self):
+        en, ar, html = self.texts()
+        policy = (ROOT / "privacy.html").read_text(encoding="utf-8")
+        self.assertIn("never sell", en)
+        self.assertIn("Privacy Policy", en)
+        self.assertIn("do not sell", policy.lower())
+        self.assertIn("encrypted", policy)
+        self.assertIn(en, html)
+        self.assertIn("لا نبيع", ar)
