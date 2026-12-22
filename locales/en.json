@@ -53,35 +53,6 @@
       "description": "Tarot, coffee, palm, and horoscope - all in one app. Everything you need for spiritual guidance in a single place."
     }
   },
-  "testimonials": {
-    "sectionTitle": "What Our Users Say",
-    "sectionSubtitle": "Join thousands of satisfied users",
-    "review1": {
-      "text": "\"The tarot readings are incredibly accurate! I use it every morning to set my intentions for the day. It's become an essential part of my routine.\"",
-      "author": "Sarah M.",
-      "location": "New York, USA"
-    },
-    "review2": {
-      "text": "\"Finally an app that does authentic Turkish coffee reading! My grandmother used to read my cup, and this brings back those memories with amazing accuracy.\"",
-      "author": "Elif K.",
-      "location": "Istanbul, Turkey"
-    },
-    "review3": {
-      "text": "\"My daily horoscopes are spot on. Highly recommend! The personalization makes it feel like it was written just for me.\"",
-      "author": "James L.",
-      "location": "London, UK"
-    },
-    "review4": {
-      "text": "\"Love the palm reading feature. So detailed and insightful. I learned things about myself I never knew before!\"",
-      "author": "Maria G.",
-      "location": "Barcelona, Spain"
-    },
-    "review5": {
-      "text": "\"Best fortune telling app I've ever used. Worth every penny! The variety of readings keeps me coming back every day.\"",
-      "author": "David R.",
-      "location": "Sydney, Australia"
-    }
-  },
   "rating": {
     "basedOn": "Based on App Store & Google Play reviews",
     "joinText": "Join thousands of users discovering their destiny",
@@ -99,10 +70,6 @@
     "cardMeanings": "Tarot Card Meanings",
     "zodiacSigns": "Zodiac Signs",
     "faq": "FAQ"
-  },
-  "slider": {
-    "prevAriaLabel": "Previous testimonial",
-    "nextAriaLabel": "Next testimonial"
   },
   "privacy": {
     "title": "Privacy Policy",

@@ -557,3 +557,34 @@ class WebAnalytics(unittest.TestCase):
             build.write_analytics_block(f)
             self.assertEqual(once, f.read_text(encoding="utf-8"))
             self.assertEqual(once.count(self.BEACON), 1)
+
+
+class NoInventedTestimonials(unittest.TestCase):
+    """The home page must not show quotes from named people we cannot point to (FTC 16 CFR 465, UK DMCC Act).
+    Social proof comes from the real store rating block instead."""
+
+    def test_home_has_no_testimonial_cards(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn("testimonial-card", html)
+        for name in ("Sarah M.", "Elif K.", "James L.", "Maria G.", "David R."):
+            self.assertNotIn(name, html)
+
+    def test_locales_have_no_testimonials(self):
+        for lang in ("en", "ar"):
+            data = json.loads((ROOT / "locales" / f"{lang}.json").read_text(encoding="utf-8"))
+            self.assertNotIn("testimonials", data, lang)
+
+    def test_real_rating_block_stays_and_matches_hero(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        block = re.search(r'class="rating-score">(\d\.\d)', html)
+        self.assertIsNotNone(block)
+        hero = re.search(r'class="stat-value">(\d\.\d)<', html)
+        self.assertIsNotNone(hero)
+        self.assertEqual(hero.group(1), block.group(1))
+
+    def test_slider_code_is_gone(self):
+        js = (ROOT / "js" / "main.js").read_text(encoding="utf-8")
+        css = (ROOT / "css" / "style.css").read_text(encoding="utf-8")
+        self.assertNotIn("initTestimonialSlider", js)
+        self.assertNotIn(".testimonial", css)
+        self.assertNotIn(".slider-", css)
