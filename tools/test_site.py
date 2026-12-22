@@ -488,3 +488,7 @@ class SearchConsoleVerification(unittest.TestCase):
     def test_home_has_google_site_verification(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertRegex(html, r'<meta name="google-site-verification" content="[A-Za-z0-9_-]{20,}">')
+
+    def test_home_has_bing_site_verification(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertRegex(html, r'<meta name="msvalidate.01" content="[A-Za-z0-9_-]{16,}">')
