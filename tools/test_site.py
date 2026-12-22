@@ -1,5 +1,5 @@
 """Unit tests for the site tools. Run: python3 -m unittest discover -s tools -p 'test_*.py'"""
-import json, pathlib, sys, tempfile, unittest
+import json, pathlib, re, sys, tempfile, unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
@@ -448,3 +448,24 @@ class HomePrivacyClaim(unittest.TestCase):
         self.assertIn("encrypted", policy)
         self.assertIn(en, html)
         self.assertIn("لا نبيع", ar)
+
+
+class RtlMobileMenu(unittest.TestCase):
+    """Arabic mobile menu must stack vertically (Workr 🐞 RTL menu).
+
+    The desktop rule [dir="rtl"] .navbar-menu { flex-direction: row-reverse } is more
+    specific than the mobile .navbar-menu { flex-direction: column }, so without an RTL
+    override inside the mobile media query the open menu became one row wider than the
+    panel and the closed menu showed the Google Play badge at the left edge."""
+
+    def test_rtl_mobile_menu_is_a_column(self):
+        css = (ROOT / "css" / "style.css").read_text(encoding="utf-8")
+        found = False
+        for block in re.split(r"@media", css)[1:]:
+            if "max-width: 768px" not in block.split("{", 1)[0]:
+                continue
+            for m in re.finditer(r'\[dir="rtl"\] \.navbar-menu\s*\{([^}]*)\}', block):
+                if "left: -100%" in m.group(1):
+                    found = True
+                    self.assertIn("flex-direction: column", m.group(1))
+        self.assertTrue(found, "RTL mobile .navbar-menu rule not found")
