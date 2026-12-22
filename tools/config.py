@@ -14,3 +14,6 @@ IOS_MIN = "15.6"
 # the same sentence should go on the App Store, Google Play, social profiles and directories.
 DEFINITION = ("Zodya is an AI tarot and astrology app for iPhone and Android with tarot readings, daily horoscopes, "
               "palm and coffee cup readings, and a guide to all 78 tarot card meanings.")
+
+# Cloudflare Web Analytics (cookieless) site token for zodyatarot.app. Public by design: it sits in every page.
+CF_BEACON_TOKEN = "2f6043ed938a470589570fa73e99261e"
