@@ -403,8 +403,27 @@ def write_home_jsonld():
     p.write_text(text[:i] + home_jsonld() + "\n    " + text[j:], encoding="utf-8")
 
 
+ANALYTICS_START, ANALYTICS_END = "<!-- build:analytics (tools/build.py writes this block) -->", "<!-- /build:analytics -->"
+HAND_WRITTEN = ("index.html", "contact.html", "privacy.html", "terms.html")
+
+
+def write_analytics_block(p):
+    """Put the analytics beacon in a hand-written page, between markers, just before </body>."""
+    text = p.read_text(encoding="utf-8")
+    block = f"{ANALYTICS_START}\n    {layout.beacon()}\n    {ANALYTICS_END}"
+    if ANALYTICS_START in text:
+        i, j = text.index(ANALYTICS_START), text.index(ANALYTICS_END) + len(ANALYTICS_END)
+        text = text[:i] + block + text[j:]
+    else:
+        k = text.rindex("</body>")
+        text = text[:k] + "    " + block + "\n" + text[k:]
+    p.write_text(text, encoding="utf-8")
+
+
 def main():
     write_home_jsonld()
+    for name in HAND_WRITTEN:
+        write_analytics_block(ROOT / name)
     deck = load_cards()
     if len(deck) != 78:
         raise SystemExit(f"expected 78 cards, found {len(deck)}")

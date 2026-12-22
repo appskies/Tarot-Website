@@ -115,7 +115,7 @@
                 <a href="/" class="back-link" data-i18n="privacy.backLink">Back to Home</a>
 
                 <h1 class="legal-title" data-i18n="privacy.title">Privacy Policy</h1>
-                <p class="legal-updated" data-i18n="privacy.lastUpdated">Last updated: December 13, 2026</p>
+                <p class="legal-updated" data-i18n="privacy.lastUpdated">Last updated: December 22, 2026</p>
 
                 <div class="legal-section">
                     <h2>1. Introduction</h2>
@@ -266,6 +266,7 @@
                         <li><strong>Google Play Services:</strong> For core Android functionality, authentication, and app updates on Android devices.</li>
                         <li><strong>Firebase (Google):</strong> For crash reporting (Crashlytics), analytics (Google Analytics for Firebase), performance monitoring, anonymous authentication, Cloud Functions, Cloud Firestore (including consent, suppression, and offer-handoff records), hosting, and, on Android, Firebase Cloud Messaging for push notifications.</li>
                         <li><strong>RevenueCat:</strong> For subscription management and analytics. We receive signed webhook events about subscription lifecycle changes and connect them to a pseudonymous App user identifier. On iOS we also pass your AppsFlyer identifier to RevenueCat so campaign attribution can be matched to subscription revenue.</li>
+                        <li><strong>Cloudflare Web Analytics:</strong> Our website zodyatarot.app (not the App) uses Cloudflare Web Analytics to count visits. It does not set cookies or use other storage on your device, does not fingerprint your browser, and does not use your IP address to identify or track you. We only see aggregated statistics such as page views, referring websites and country.</li>
                         <li><strong>Resend:</strong> For delivery of email verification messages and consent-based subscription offers. Resend processes the recipient address, message content, and delivery events such as delivered, bounced, complained, or provider-suppressed status. We use these outcomes to stop sending to invalid or objecting recipients.</li>
                         <li><strong>AppsFlyer:</strong> For mobile measurement and install attribution. AppsFlyer processes device identifiers (the Android Advertising ID; on iOS the IDFV and, only if you allow tracking, the IDFA), IP address, install referrer data, and a small set of app events (onboarding completion, trial start, and subscription purchases) to measure marketing campaign effectiveness. On iOS, AppsFlyer also records your App Store purchase and renewal transactions for revenue measurement (product, price, currency, and transaction identifiers, plus the app version) together with the random anonymous app user ID that Firebase assigns to your installation; on Android the purchase and trial events carry the product identifier. We do not send your profile information (name, date of birth, birth city, and similar) to AppsFlyer. See <a href="https://www.appsflyer.com/legal/services-privacy-policy/" target="_blank" rel="noopener">AppsFlyer's privacy policy</a>.</li>
                         <li><strong>Apple Ads attribution (iOS):</strong> On first launch the iOS App requests an attribution token from Apple's AdServices framework (this happens for every install; Apple returns campaign details only if you installed after tapping an Apple Ads ad). We send the token to Apple to learn which campaign led to the install, and to RevenueCat so subscription revenue can be matched to the campaign. If the install came from certain campaigns, the App may also use that result on your device to choose which feature is shown first in onboarding. This does not use the IDFA and does not require the tracking permission.</li>
@@ -489,5 +490,8 @@
 
     <!-- Scripts -->
     <script src="js/i18n.js"></script>
+    <!-- build:analytics (tools/build.py writes this block) -->
+    <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "2f6043ed938a470589570fa73e99261e"}'></script>
+    <!-- /build:analytics -->
 </body>
 </html>

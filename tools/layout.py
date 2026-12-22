@@ -4,7 +4,7 @@ Generated pages are English only and don't load js/i18n.js: that script would sw
 Arabic browser without having any translated text to show. They load js/main.js for the mobile menu.
 """
 import html, json
-from config import SITE, APP_STORE, PLAY_FROM_SITE
+from config import SITE, APP_STORE, PLAY_FROM_SITE, CF_BEACON_TOKEN
 
 e = html.escape
 
@@ -46,6 +46,12 @@ def store_cta(depth, campaign, title="Get a reading with Zodya", text="Tarot, da
                 <a href="{e(PLAY_FROM_SITE.format(campaign=campaign))}" class="app-store-link"><img src="{up}Assets/googlePlayBadge.png" alt="Get it on Google Play" class="app-store-badge" width="168" height="50"></a>
             </div>
         </aside>"""
+
+
+def beacon():
+    """Cloudflare Web Analytics: no cookies, no fingerprinting, aggregated counts only."""
+    return ("<script type=\"module\" src=\"https://static.cloudflareinsights.com/beacon.min.js\" "
+            "data-cf-beacon='{\"token\": \"%s\"}'></script>" % CF_BEACON_TOKEN)
 
 
 def page(*, path, depth, title, description, body, blocks=(), image="Assets/zodya-tarot-coffee-reading-ai.png", current=None):
@@ -110,6 +116,7 @@ def page(*, path, depth, title, description, body, blocks=(), image="Assets/zody
         </div>
     </footer>
     <script src="{up}js/main.js"></script>
+    {beacon()}
 </body>
 </html>
 """

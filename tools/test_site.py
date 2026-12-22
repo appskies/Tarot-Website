@@ -518,3 +518,42 @@ class FooterCopyright(unittest.TestCase):
         for lang in ("en", "ar"):
             text = json.loads((ROOT / "locales" / f"{lang}.json").read_text(encoding="utf-8"))["footer"]["copyright"]
             self.assertTrue(text.startswith(f"{year} {owner}"), (lang, text))
+class WebAnalytics(unittest.TestCase):
+    """Cloudflare Web Analytics (cookieless) on every page, from one token in config.py,
+    and the privacy policy says so. Lets us see chatgpt.com / perplexity.ai referrals."""
+
+    BEACON = "https://static.cloudflareinsights.com/beacon.min.js"
+
+    def pages(self):
+        rel = lambda p: p.relative_to(ROOT).parts
+        return [p for p in ROOT.rglob("*.html") if ".worktrees" not in rel(p) and "tools" not in rel(p)
+                and not p.name.startswith("google")]
+
+    def test_token_is_configured(self):
+        import config
+        self.assertRegex(config.CF_BEACON_TOKEN, r"^[0-9a-f]{32}$")
+
+    def test_every_page_has_exactly_one_beacon_with_the_config_token(self):
+        import config
+        pages = self.pages()
+        self.assertGreater(len(pages), 90)
+        for p in pages:
+            html = p.read_text(encoding="utf-8")
+            self.assertEqual(html.count(self.BEACON), 1, p)
+            self.assertIn('"token": "%s"' % config.CF_BEACON_TOKEN, html, p)
+
+    def test_privacy_policy_names_the_website_analytics(self):
+        html = (ROOT / "privacy.html").read_text(encoding="utf-8")
+        self.assertIn("Cloudflare Web Analytics", html)
+        self.assertIn("does not set cookies", html)
+
+    def test_hand_written_block_is_idempotent(self):
+        import build
+        with tempfile.TemporaryDirectory() as d:
+            f = pathlib.Path(d) / "x.html"
+            f.write_text("<html><body>\n<p>x</p>\n</body></html>\n", encoding="utf-8")
+            build.write_analytics_block(f)
+            once = f.read_text(encoding="utf-8")
+            build.write_analytics_block(f)
+            self.assertEqual(once, f.read_text(encoding="utf-8"))
+            self.assertEqual(once.count(self.BEACON), 1)
