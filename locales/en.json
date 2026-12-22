@@ -71,10 +71,6 @@
     "zodiacSigns": "Zodiac Signs",
     "faq": "FAQ"
   },
-  "slider": {
-    "prevAriaLabel": "Previous testimonial",
-    "nextAriaLabel": "Next testimonial"
-  },
   "privacy": {
     "title": "Privacy Policy",
     "metaTitle": "Privacy Policy - Zodya",

@@ -574,6 +574,17 @@ class NoInventedTestimonials(unittest.TestCase):
             data = json.loads((ROOT / "locales" / f"{lang}.json").read_text(encoding="utf-8"))
             self.assertNotIn("testimonials", data, lang)
 
-    def test_real_rating_block_stays(self):
+    def test_real_rating_block_stays_and_matches_hero(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
-        self.assertIn('class="rating-score">4.4', html)
+        block = re.search(r'class="rating-score">(\d\.\d)', html)
+        self.assertIsNotNone(block)
+        hero = re.search(r'class="stat-value">(\d\.\d)<', html)
+        self.assertIsNotNone(hero)
+        self.assertEqual(hero.group(1), block.group(1))
+
+    def test_slider_code_is_gone(self):
+        js = (ROOT / "js" / "main.js").read_text(encoding="utf-8")
+        css = (ROOT / "css" / "style.css").read_text(encoding="utf-8")
+        self.assertNotIn("initTestimonialSlider", js)
+        self.assertNotIn(".testimonial", css)
+        self.assertNotIn(".slider-", css)

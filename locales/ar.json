@@ -71,10 +71,6 @@
     "zodiacSigns": "الأبراج",
     "faq": "الأسئلة الشائعة"
   },
-  "slider": {
-    "prevAriaLabel": "الشهادة السابقة",
-    "nextAriaLabel": "الشهادة التالية"
-  },
   "privacy": {
     "title": "سياسة الخصوصية",
     "metaTitle": "سياسة الخصوصية - زوديا",
