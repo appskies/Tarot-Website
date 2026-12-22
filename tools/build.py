@@ -14,7 +14,7 @@ import datetime, hashlib, html, json, pathlib, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-import cards, config, zodiac, faq, layout  # noqa: E402
+import cards, comparison, config, zodiac, faq, layout  # noqa: E402
 from config import SITE, DEFINITION, APP_STORE, PLAY, STORE_NAME  # noqa: E402
 
 e = html.escape
@@ -274,6 +274,54 @@ def faq_page():
                              body=body, blocks=[layout.breadcrumbs([("Home", ""), ("FAQ", path)]), layout.faq_block(faq.FAQ)], current="faq/")
 
 
+def comparison_page():
+    """best-tarot-apps/: apps grouped by what they do best, from their own store listings (tools/comparison.py)."""
+    path = "best-tarot-apps/"
+
+    def entry(key):
+        a = comparison.APPS[key]
+        ours = a.get("ours", False)
+        ios = APP_STORE if ours else a["ios"]
+        play = config.PLAY_FROM_SITE.format(campaign="comparison") if ours else a["play"]
+        rel = "" if ours else ' rel="noopener"'
+        return f"""                <article class="app-entry{' app-entry-ours' if ours else ''}" id="{key}">
+                    <h3>{e(a['name'])}</h3>
+                    <p class="app-maker">By {e(a['maker'])}</p>
+                    <p>{e(a['summary'])}</p>
+                    <p class="app-links">iPhone and Android, free to download with in-app purchases: <a href="{e(ios)}"{rel}>App Store</a>, <a href="{e(play)}"{rel}>Google Play</a></p>
+                </article>"""
+
+    sections = "\n".join(f"""            <section class="guide-section" id="{sid}">
+                <h2>{e(heading)}</h2>
+                <p class="section-lede">{e(intro)}</p>
+{chr(10).join(entry(k) for k in keys)}
+            </section>""" for sid, heading, intro, keys in comparison.SECTIONS)
+    quick = "\n".join(f"""                <h3>{e(q)}</h3>
+                <p>{e(a)}</p>""" for q, a in comparison.QUICK)
+    body = f"""        <div class="container article">
+            <nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a> / <span>Best tarot apps</span></nav>
+            <h1 class="article-title">Best tarot and astrology apps: which one fits you</h1>
+            <p class="lede">We make Zodya, so this guide is not neutral. It groups well-known tarot and astrology apps by what each one does best, using each app's own App Store and Google Play listing, checked on {comparison.CHECKED_TEXT}. The apps are not ranked.</p>
+            <section class="quick-answers">
+                <h2>Quick answers</h2>
+{quick}
+            </section>
+{sections}
+            <section class="guide-section" id="how-we-chose">
+                <h2>How we chose these apps</h2>
+                <p>These are the apps that AI assistants and review sites named most often when we asked them for tarot and astrology app recommendations in December 2026, plus Zodya. Each description is our summary of the app's own store listing. Prices and features change, so check the listing before you subscribe.</p>
+            </section>{layout.store_cta(1, "comparison")}
+        </div>"""
+    item_list = {"@context": "https://schema.org", "@type": "ItemList", "name": "Tarot and astrology apps by what they do best",
+                 "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": comparison.APPS[k]["name"],
+                                      "url": APP_STORE if comparison.APPS[k].get("ours") else comparison.APPS[k]["ios"]}
+                                     for i, k in enumerate(k for _, _, _, keys in comparison.SECTIONS for k in keys)]}
+    return path, layout.page(path=path, depth=1, title="Best Tarot and Astrology Apps in 2026: Which One Fits You",
+                             description="Tarot and astrology apps grouped by what they do best: learning tarot, birth charts, live readers and coffee cup readings. A guide by the makers of Zodya.",
+                             body=body, blocks=[layout.breadcrumbs([("Home", ""), ("Best tarot apps", path)]), item_list,
+                                                layout.faq_block(comparison.QUICK)], current=None)
+
+
 def update_lastmod(manifest, contents, today):
     """Keep a page's date while its content is unchanged; changed and new pages get today.
 
@@ -323,6 +371,9 @@ Zodya ("{STORE_NAME}" on the App Store) is free to download, with a subscription
 - [The 12 zodiac signs]({SITE}zodiac-signs/): dates, element, ruling planet, traits and best matches
 - Signs: {signs}
 - [Zodiac compatibility chart]({SITE}zodiac-compatibility/): every pair of sun signs by the traditional element rule
+
+## Choosing an app
+- [Best tarot and astrology apps]({SITE}best-tarot-apps/): well-known apps grouped by what they do best (learning tarot, birth charts, live readers, coffee cup readings), from their own store listings. Written by the makers of Zodya.
 """
 
 
@@ -356,10 +407,10 @@ def main():
     if len(deck) != 78:
         raise SystemExit(f"expected 78 cards, found {len(deck)}")
     pages = [card_page(c, deck) for c in deck] + [cards_hub(deck)]
-    pages += [sign_page(s, deck) for s in zodiac.SIGNS] + [signs_hub(), compatibility_page(), faq_page()]
+    pages += [sign_page(s, deck) for s in zodiac.SIGNS] + [signs_hub(), compatibility_page(), faq_page(), comparison_page()]
     for path, text in pages:
         write(file_for(path), text)
-    order = ["", "faq/", "tarot-card-meanings/", "zodiac-signs/", "zodiac-compatibility/", "contact.html", "privacy.html", "terms.html"]
+    order = ["", "faq/", "tarot-card-meanings/", "zodiac-signs/", "zodiac-compatibility/", "best-tarot-apps/", "contact.html", "privacy.html", "terms.html"]
     order += [p for p, _ in pages if p not in order]
     manifest_path = ROOT / "data" / "lastmod.json"
     old = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}

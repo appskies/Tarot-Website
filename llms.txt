@@ -22,3 +22,6 @@ Zodya ("Zodya: Tarot AI & Horoscope" on the App Store) is free to download, with
 - [The 12 zodiac signs](https://zodyatarot.app/zodiac-signs/): dates, element, ruling planet, traits and best matches
 - Signs: [Aries](https://zodyatarot.app/zodiac-signs/aries/), [Taurus](https://zodyatarot.app/zodiac-signs/taurus/), [Gemini](https://zodyatarot.app/zodiac-signs/gemini/), [Cancer](https://zodyatarot.app/zodiac-signs/cancer/), [Leo](https://zodyatarot.app/zodiac-signs/leo/), [Virgo](https://zodyatarot.app/zodiac-signs/virgo/), [Libra](https://zodyatarot.app/zodiac-signs/libra/), [Scorpio](https://zodyatarot.app/zodiac-signs/scorpio/), [Sagittarius](https://zodyatarot.app/zodiac-signs/sagittarius/), [Capricorn](https://zodyatarot.app/zodiac-signs/capricorn/), [Aquarius](https://zodyatarot.app/zodiac-signs/aquarius/), [Pisces](https://zodyatarot.app/zodiac-signs/pisces/)
 - [Zodiac compatibility chart](https://zodyatarot.app/zodiac-compatibility/): every pair of sun signs by the traditional element rule
+
+## Choosing an app
+- [Best tarot and astrology apps](https://zodyatarot.app/best-tarot-apps/): well-known apps grouped by what they do best (learning tarot, birth charts, live readers, coffee cup readings), from their own store listings. Written by the makers of Zodya.
