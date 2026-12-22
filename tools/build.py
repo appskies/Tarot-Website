@@ -10,7 +10,7 @@
 
 GitHub Pages serves the repository as it is, so the output is committed. Never edit generated pages by hand.
 """
-import datetime, html, json, pathlib, subprocess, sys
+import datetime, hashlib, html, json, pathlib, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
@@ -274,21 +274,25 @@ def faq_page():
                              body=body, blocks=[layout.breadcrumbs([("Home", ""), ("FAQ", path)]), layout.faq_block(faq.FAQ)], current="faq/")
 
 
-def lastmod(rel):
-    """Last commit date of the file; today when it has uncommitted changes."""
-    dirty = subprocess.run(["git", "status", "--porcelain", "--", rel], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    if dirty:
-        return datetime.date.today().isoformat()
-    out = subprocess.run(["git", "log", "-1", "--format=%cs", "--", rel], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    return out or datetime.date.today().isoformat()
+def update_lastmod(manifest, contents, today):
+    """Keep a page's date while its content is unchanged; changed and new pages get today.
+
+    Dates live in data/lastmod.json rather than coming from git, so rebuilding on a later day
+    (or after a squash merge) gives the same sitemap and CI's rebuild-is-clean check holds."""
+    out = {}
+    for rel, text in contents.items():
+        sha = hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+        old = manifest.get(rel)
+        out[rel] = old if old and old.get("sha") == sha else {"sha": sha, "date": today}
+    return out
 
 
 def file_for(path):
     return "index.html" if path == "" else (path + "index.html" if path.endswith("/") else path)
 
 
-def sitemap(paths):
-    rows = "\n".join(f"  <url><loc>{e(SITE + p)}</loc><lastmod>{lastmod(file_for(p))}</lastmod></url>" for p in paths)
+def sitemap(paths, dates):
+    rows = "\n".join(f"  <url><loc>{e(SITE + p)}</loc><lastmod>{dates[file_for(p)]['date']}</lastmod></url>" for p in paths)
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{rows}\n</urlset>\n'
 
 
@@ -357,7 +361,12 @@ def main():
         write(file_for(path), text)
     order = ["", "faq/", "tarot-card-meanings/", "zodiac-signs/", "zodiac-compatibility/", "contact.html", "privacy.html", "terms.html"]
     order += [p for p, _ in pages if p not in order]
-    write("sitemap.xml", sitemap(order))
+    manifest_path = ROOT / "data" / "lastmod.json"
+    old = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
+    contents = {file_for(p): (ROOT / file_for(p)).read_text(encoding="utf-8") for p in order}
+    dates = update_lastmod(old, contents, datetime.date.today().isoformat())
+    write("data/lastmod.json", json.dumps(dates, indent=1, sort_keys=True) + "\n")
+    write("sitemap.xml", sitemap(order, dates))
     write("llms.txt", llms(deck))
     print(f"built {len(pages)} pages, sitemap with {len(order)} URLs")
 

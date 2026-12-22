@@ -327,5 +327,54 @@ class MoreSiteChecks(SiteChecks):
         self.assertEqual(self.problems(root), [])
 
 
+class Lastmod(unittest.TestCase):
+    def test_unchanged_page_keeps_its_date(self):
+        import build
+        old = build.update_lastmod({}, {"a.html": "x", "b/index.html": "y"}, "2026-12-01")
+        new = build.update_lastmod(old, {"a.html": "x", "b/index.html": "y2", "c.html": "z"}, "2026-12-22")
+        self.assertEqual(new["a.html"]["date"], "2026-12-01")
+        self.assertEqual(new["b/index.html"]["date"], "2026-12-22")
+        self.assertEqual(new["c.html"]["date"], "2026-12-22")
+        self.assertNotEqual(new["b/index.html"]["sha"], old["b/index.html"]["sha"])
+
+    def test_removed_pages_leave_the_manifest(self):
+        import build
+        old = build.update_lastmod({}, {"a.html": "x", "gone.html": "y"}, "2026-12-01")
+        self.assertEqual(set(build.update_lastmod(old, {"a.html": "x"}, "2026-12-22")), {"a.html"})
+
+    def test_sitemap_uses_manifest_dates(self):
+        import build
+        xml = build.sitemap(["", "faq/"], {"index.html": {"sha": "1", "date": "2026-12-01"}, "faq/index.html": {"sha": "2", "date": "2026-12-05"}})
+        self.assertIn("<loc>https://zodyatarot.app/</loc><lastmod>2026-12-01</lastmod>", xml)
+        self.assertIn("<loc>https://zodyatarot.app/faq/</loc><lastmod>2026-12-05</lastmod>", xml)
+
+
+class CheckGaps(SiteChecks):
+    def problems(self, root):
+        return check_site.check(root)[0]
+
+    def test_root_absolute_links(self):
+        root = self.site(extra='<a href="/">h</a><a href="/faq/">f</a><a href="/missing/">m</a>')
+        (root / "faq").mkdir()
+        (root / "faq" / "index.html").write_text("")
+        broken = [x for x in self.problems(root) if "broken link" in x]
+        self.assertEqual(broken, ["index.html: broken link /missing/"])
+
+    def test_a_skipped_link_does_not_stop_the_scan(self):
+        p = self.problems(self.site(extra='<a href="#x">a</a><a href="mailto:a@b.c">m</a><a href="//cdn.example/x.js">c</a><a href="gone.html">b</a>'))
+        self.assertIn("index.html: broken link gone.html", p)
+
+    def test_multi_word_faq_question_split_across_tags_is_visible(self):
+        block = ('<p>How <b>are</b>\n you</p><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage",'
+                 '"mainEntity":[{"@type":"Question","name":"How are  you","acceptedAnswer":{"@type":"Answer","text":"x"}}]}</script>')
+        self.assertEqual(self.problems(self.site(extra=block)), [])
+
+    def test_llms_link_to_a_folder_without_index(self):
+        root = self.site()
+        (root / "faq").mkdir()
+        (root / "llms.txt").write_text("- [FAQ](https://zodyatarot.app/faq/)\n")
+        self.assertTrue(any("llms.txt" in x and "faq/" in x for x in self.problems(root)), self.problems(root))
+
+
 if __name__ == "__main__":
     unittest.main()
