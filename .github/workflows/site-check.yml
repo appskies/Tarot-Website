@@ -1,0 +1,32 @@
+name: Site check
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    # Public repository: GitHub-hosted Linux minutes are free here.
+    if: github.event.pull_request.draft != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          fetch-depth: 0  # the sitemap's lastmod dates come from git history
+      - name: Unit tests (card import, card facts, compatibility rule, site checks)
+        run: python3 -m unittest discover -s tools -p 'test_*.py'
+      - name: Generated pages are up to date (tools/build.py)
+        run: |
+          python3 tools/build.py
+          git diff --exit-code
+      - name: Titles, canonicals, links, JSON-LD, static English, sitemap, robots.txt, llms.txt
+        run: python3 tools/check_site.py

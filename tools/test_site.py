@@ -1,0 +1,331 @@
+"""Unit tests for the site tools. Run: python3 -m unittest discover -s tools -p 'test_*.py'"""
+import json, pathlib, sys, tempfile, unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import cards, zodiac, import_app, check_site  # noqa: E402
+
+
+class StringsParser(unittest.TestCase):
+    def test_escapes_and_comments(self):
+        text = '/* c */\n"a" = "say \\"hi\\"";\n// line\n"b" = "two\\nlines";\n'
+        self.assertEqual(import_app.parse_strings(text), {"a": 'say "hi"', "b": "two\nlines"})
+
+
+class YesNoVerdicts(unittest.TestCase):
+    SWIFT = '''
+        YesNoCards(name: K.CardScreen.cardNamePentaclesTwo,
+                   yesNoMeaning: K.CardScreen.cardYesNoMeaningPentaclesTwo,
+                   yesNoMaybeAgain: "Ask again"),
+
+        YesNoCards(name: K.CardScreen.cardNameHermit,
+                   yesNoMeaning: K.CardScreen.cardYesNoMeaningHermit,
+                   yesNoMaybeAgain: "Maybe"),
+    '''
+
+    def test_verdict_with_a_space_does_not_swallow_the_next_card(self):
+        # Regression: a loose regex gave Pentacles Two the Hermit's "Maybe" and lost the Hermit.
+        self.assertEqual(import_app.yes_no_verdicts(self.SWIFT), {"PentaclesTwo": "Ask again", "Hermit": "Maybe"})
+
+    def test_duplicate_card_is_refused(self):
+        with self.assertRaises(SystemExit):
+            import_app.yes_no_verdicts(self.SWIFT + self.SWIFT)
+
+
+class CardFacts(unittest.TestCase):
+    def test_major_arcana_numbers(self):
+        self.assertEqual(cards.facts("Fool")["number"], 0)
+        self.assertEqual(cards.facts("Tower")["numeral"], "XVI")
+        self.assertEqual(cards.facts("World")["number"], 21)
+        self.assertEqual(cards.facts("Star")["zodiac"], "Aquarius")
+        self.assertIsNone(cards.facts("Sun")["zodiac"])
+
+    def test_minor_arcana(self):
+        f = cards.facts("CupsAce")
+        self.assertEqual((f["arcana"], f["suit"], f["element"], f["number"]), ("Minor", "Cups", "Water", 1))
+        self.assertEqual(cards.facts("SwordsKing")["number"], 14)
+        self.assertEqual(cards.facts("WandsPage")["element"], "Fire")
+
+    def test_unknown_key(self):
+        with self.assertRaises(ValueError):
+            cards.facts("CupsEleven")
+
+    def test_slug(self):
+        self.assertEqual(cards.slug("The High Priestess"), "the-high-priestess")
+        self.assertEqual(cards.slug("Ace of Cups"), "ace-of-cups")
+
+    def test_deck_order(self):
+        deck = [cards.facts(k) | {"key": k} for k in ["CupsAce", "WandsKing", "World", "Fool", "WandsAce"]]
+        self.assertEqual([c["key"] for c in sorted(deck, key=cards.sort_key)], ["Fool", "World", "WandsAce", "WandsKing", "CupsAce"])
+
+
+class ImportedData(unittest.TestCase):
+    def setUp(self):
+        self.data = json.loads((ROOT / "data" / "tarot-cards.json").read_text(encoding="utf-8"))
+        self.cards = self.data["cards"]
+
+    def test_full_deck(self):
+        self.assertEqual(len(self.cards), 78)
+        self.assertEqual(len({c["slug"] for c in self.cards}), 78)
+        self.assertEqual(sum(c["arcana"] == "Major" for c in self.cards), 22)
+        self.assertEqual(len(self.data["source"]["commit"]), 40)
+
+    def test_every_card_has_text_image_and_verdict(self):
+        for c in self.cards:
+            for field in ("upright", "reversed", "love", "yesNo"):
+                self.assertGreater(len(c[field]), 40, f"{c['name']} {field}")
+            self.assertIn(c["verdict"], {"Yes", "No", "Maybe", "Ask again"})
+            self.assertTrue((ROOT / "Assets" / "cards" / f"{c['slug']}.webp").exists(), c["slug"])
+
+    def test_each_major_zodiac_card_links_to_a_sign(self):
+        linked = sorted(c["zodiac"] for c in self.cards if c["zodiac"])
+        self.assertEqual(linked, sorted(s["name"] for s in zodiac.SIGNS))
+
+
+class Compatibility(unittest.TestCase):
+    def test_symmetric(self):
+        for a in zodiac.SIGNS:
+            for b in zodiac.SIGNS:
+                self.assertEqual(zodiac.compatibility(a, b), zodiac.compatibility(b, a))
+
+    def test_follows_the_element_rule(self):
+        for a in zodiac.SIGNS:
+            for b in zodiac.SIGNS:
+                kind = zodiac.compatibility(a, b)
+                if kind in ("same", "trine"):
+                    self.assertEqual(a["element"], b["element"])
+                if kind == "sextile":
+                    self.assertIn(b["element"], zodiac.FRIENDLY[a["element"]])
+                    self.assertNotEqual(a["element"], b["element"])
+                if kind == "square":
+                    self.assertEqual(a["modality"], b["modality"])
+                    self.assertNotIn(b["element"], zodiac.FRIENDLY[a["element"]])
+
+    def test_known_pairs(self):
+        g = zodiac.by_name
+        self.assertEqual(zodiac.compatibility(g("Aries"), g("Leo")), "trine")
+        self.assertEqual(zodiac.compatibility(g("Aries"), g("Libra")), "opposite")
+        self.assertEqual(zodiac.compatibility(g("Aries"), g("Cancer")), "square")
+        self.assertEqual(zodiac.compatibility(g("Pisces"), g("Aries")), "neutral")
+
+    def test_every_sign_has_four_trines_or_sextiles(self):
+        for a in zodiac.SIGNS:
+            n = sum(zodiac.compatibility(a, b) in ("trine", "sextile") for b in zodiac.SIGNS)
+            self.assertEqual(n, 4, a["name"])
+
+
+class SiteChecks(unittest.TestCase):
+    PAGE = """<!DOCTYPE html><html lang="en"><head><title>A page about tarot</title>
+<meta name="description" content="A description that is long enough to pass the length check here.">
+{canonical}{extra}</head><body><h1 data-i18n="t.h">{static}</h1></body></html>"""
+
+    def site(self, static="Hello", canonical=True, extra=""):
+        root = pathlib.Path(tempfile.mkdtemp())
+        (root / "locales").mkdir()
+        (root / "locales" / "en.json").write_text(json.dumps({"t": {"h": "Hello"}}))
+        can = '<link rel="canonical" href="https://zodyatarot.app/">' if canonical else ""
+        (root / "index.html").write_text(self.PAGE.format(canonical=can, extra=extra, static=static))
+        (root / "sitemap.xml").write_text("<urlset><url><loc>https://zodyatarot.app/</loc></url></urlset>")
+        (root / "robots.txt").write_text("User-agent: *\nAllow: /\n\nSitemap: https://zodyatarot.app/sitemap.xml\n")
+        (root / "llms.txt").write_text("# Zodya\n- [Home](https://zodyatarot.app/)\n")
+        return root
+
+    def test_clean_site_passes(self):
+        self.assertEqual(check_site.check(self.site())[0], [])
+
+    def test_static_text_must_match_en_json(self):
+        problems = check_site.check(self.site(static="Stale copy"))[0]
+        self.assertTrue(any("static text of t.h" in p for p in problems), problems)
+
+    def test_missing_canonical(self):
+        self.assertTrue(any("canonical" in p for p in check_site.check(self.site(canonical=False))[0]))
+
+    def test_lang_query_alternate_is_refused(self):
+        alt = '<link rel="alternate" hreflang="ar" href="https://zodyatarot.app/?lang=ar">'
+        self.assertTrue(any("?lang=" in p for p in check_site.check(self.site(extra=alt))[0]))
+
+    def test_aggregate_rating_is_refused(self):
+        block = '<script type="application/ld+json">{"@context":"https://schema.org","@type":"MobileApplication","aggregateRating":{"ratingValue":4.4}}</script>'
+        self.assertTrue(any("aggregateRating" in p for p in check_site.check(self.site(extra=block))[0]))
+
+    def test_invisible_faq_question_is_refused(self):
+        block = '<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is this shown?","acceptedAnswer":{"@type":"Answer","text":"No"}}]}</script>'
+        self.assertTrue(any("not visible" in p for p in check_site.check(self.site(extra=block))[0]))
+
+    def test_disallow_all_is_refused(self):
+        root = self.site()
+        (root / "robots.txt").write_text("User-agent: GPTBot\nDisallow: /\n\nSitemap: https://zodyatarot.app/sitemap.xml\n")
+        self.assertTrue(any("disallows" in p for p in check_site.check(root)[0]))
+
+    def test_llms_txt_dead_link(self):
+        root = self.site()
+        (root / "llms.txt").write_text("- [Gone](https://zodyatarot.app/nope/)\n")
+        self.assertTrue(any("llms.txt links" in p for p in check_site.check(root)[0]))
+
+
+class BuildRecords(unittest.TestCase):
+    def strings(self, key="Fool", name="The Fool"):
+        return {f"cardName{key}": name, f"cardMeaning{key}": " up ", f"cardReversedMeaning{key}": "rev",
+                f"cardLoveMeaning{key}": "love", f"cardYesNoMeaning{key}": "yn"}
+
+    def test_record_fields(self):
+        r = import_app.build_records(["Tower", "Fool"], self.strings("Tower", "The Tower") | self.strings(), {"Fool": "Yes", "Tower": "No"})
+        self.assertEqual([x["image"] for x in r], [1, 2])  # the app's image for card i is i + 1
+        fool = r[1]
+        self.assertEqual((fool["name"], fool["slug"], fool["upright"], fool["reversed"], fool["love"], fool["yesNo"], fool["verdict"]),
+                         ("The Fool", "the-fool", "up", "rev", "love", "yn", "Yes"))
+        self.assertEqual((fool["arcana"], fool["number"], fool["key"]), ("Major", 0, "Fool"))
+
+    def test_missing_or_blank_string_stops_the_import(self):
+        s = self.strings()
+        s["cardLoveMeaningFool"] = "   "
+        with self.assertRaises(SystemExit):
+            import_app.build_records(["Fool"], s, {"Fool": "Yes"})
+        with self.assertRaises(SystemExit):
+            import_app.build_records(["Fool"], self.strings(), {})
+
+    def test_card_order(self):
+        swift = "CardInfo(name: K.CardScreen.cardNameFool,\n x\nCardInfo(name:   K.CardScreen.cardNameCupsAce,"
+        self.assertEqual(import_app.card_order(swift), ["Fool", "CupsAce"])
+
+
+class FullFacts(unittest.TestCase):
+    def test_major_dict(self):
+        self.assertEqual(cards.facts("Emperor"), {"arcana": "Major", "number": 4, "numeral": "IV", "suit": None, "rank": None,
+                                                  "element": None, "zodiac": "Aries"})
+
+    def test_minor_dict(self):
+        self.assertEqual(cards.facts("PentaclesQueen"), {"arcana": "Minor", "number": 13, "numeral": None, "suit": "Pentacles",
+                                                         "rank": "Queen", "element": "Earth", "zodiac": None})
+
+    def test_sort_key_values(self):
+        self.assertEqual(cards.sort_key(cards.facts("Sun")), (0, 0, 19))
+        self.assertEqual(cards.sort_key(cards.facts("SwordsTwo")), (1, 2, 2))
+
+    def test_slug_trims(self):
+        self.assertEqual(cards.slug("  Wheel of Fortune! "), "wheel-of-fortune")
+
+
+class ZodiacHelpers(unittest.TestCase):
+    def test_slug_and_glyph(self):
+        s = zodiac.by_name("Sagittarius")
+        self.assertEqual(zodiac.slug(s), "sagittarius")
+        self.assertEqual(zodiac.glyph(s), "♐\ufe0e")
+
+    def test_every_distance(self):
+        g = zodiac.by_name
+        self.assertEqual([zodiac.compatibility(g("Aries"), s) for s in zodiac.SIGNS],
+                         ["same", "neutral", "sextile", "square", "trine", "neutral", "opposite", "neutral", "trine", "square", "sextile", "neutral"])
+
+
+class MoreSiteChecks(SiteChecks):
+    def problems(self, root):
+        return check_site.check(root)[0]
+
+    def test_counts_pages(self):
+        self.assertEqual(check_site.check(self.site())[1], 1)
+
+    def test_title_description_and_h1(self):
+        root = self.site()
+        t = (root / "index.html").read_text()
+        (root / "index.html").write_text(t.replace("A page about tarot", "x" * 66).replace("A description that is long enough to pass the length check here.", "short").replace("</h1>", "</h1><h1>two</h1>"))
+        p = self.problems(root)
+        self.assertTrue(any("title" in x for x in p), p)
+        self.assertTrue(any("meta description is 5" in x for x in p), p)
+        self.assertTrue(any("2 <h1>" in x for x in p), p)
+
+    def test_title_and_description_limits_are_inclusive(self):
+        root = self.site()
+        t = (root / "index.html").read_text()
+        (root / "index.html").write_text(t.replace("A page about tarot", "x" * 65).replace("A description that is long enough to pass the length check here.", "d" * 50))
+        self.assertEqual(self.problems(root), [])
+        (root / "index.html").write_text(t.replace("A description that is long enough to pass the length check here.", "d" * 165))
+        self.assertEqual(self.problems(root), [])
+        (root / "index.html").write_text(t.replace("A description that is long enough to pass the length check here.", "d" * 166))
+        self.assertTrue(self.problems(root))
+
+    def test_broken_and_good_local_links(self):
+        root = self.site(extra='<link rel="stylesheet" href="css/missing.css"><a href="faq/">x</a><a href="https://x.y/">y</a><a href="#top">z</a><a href="mailto:a@b.c">m</a>')
+        (root / "faq").mkdir()
+        (root / "faq" / "index.html").write_text("")
+        p = self.problems(root)
+        self.assertTrue(any("broken link css/missing.css" in x for x in p), p)
+        broken = [x for x in p if "broken link" in x]
+        self.assertEqual(broken, ["index.html: broken link css/missing.css"], p)
+
+    def test_relative_og_image(self):
+        p = self.problems(self.site(extra='<meta property="og:image" content="Assets/a.png">'))
+        self.assertTrue(any("og:image" in x for x in p), p)
+        self.assertEqual(self.problems(self.site(extra='<meta property="og:image" content="https://zodyatarot.app/a.png">')), [])
+
+    def test_bad_json_ld(self):
+        p = self.problems(self.site(extra='<script type="application/ld+json">{not json}</script><script type="application/ld+json">{"@type":"Thing"}</script>'))
+        self.assertTrue(any("invalid JSON-LD" in x for x in p), p)
+        self.assertTrue(any("without @context" in x for x in p), p)
+
+    def test_visible_faq_question_passes(self):
+        block = '<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Hello","acceptedAnswer":{"@type":"Answer","text":"x"}}]}</script>'
+        self.assertEqual(self.problems(self.site(extra=block)), [])
+
+    def test_missing_en_key(self):
+        root = self.site()
+        (root / "locales" / "en.json").write_text("{}")
+        self.assertTrue(any("missing from locales/en.json" in x for x in self.problems(root)))
+
+    def test_en_html_in_value_is_compared_as_text(self):
+        root = self.site(static="Hello world")
+        (root / "locales" / "en.json").write_text(json.dumps({"t": {"h": "Hello <span class=\"x\">world</span>"}}))
+        self.assertEqual(self.problems(root), [])
+
+    def test_sitemap_differences(self):
+        root = self.site()
+        (root / "sitemap.xml").write_text("<urlset><url><loc>https://zodyatarot.app/old/</loc></url></urlset>")
+        p = self.problems(root)
+        self.assertTrue(any("misses https://zodyatarot.app/" in x for x in p), p)
+        self.assertTrue(any("lists https://zodyatarot.app/old/" in x for x in p), p)
+
+    def test_missing_files(self):
+        root = self.site()
+        for f in ("sitemap.xml", "robots.txt", "llms.txt"):
+            (root / f).unlink()
+        p = self.problems(root)
+        for f in ("sitemap.xml is missing", "robots.txt is missing", "llms.txt is missing"):
+            self.assertIn(f, p)
+
+    def test_robots_without_sitemap(self):
+        root = self.site()
+        (root / "robots.txt").write_text("User-agent: *\nAllow: /\n")
+        self.assertIn("robots.txt doesn't name the sitemap", self.problems(root))
+
+    def test_noindex_and_tools_pages_are_skipped(self):
+        root = self.site()
+        (root / "tools").mkdir()
+        (root / "tools" / "x.html").write_text("<html></html>")
+        (root / "draft.html").write_text('<meta name="robots" content="noindex">')
+        self.assertEqual(check_site.page_files(root), ["index.html"])
+
+    def test_url_for(self):
+        self.assertEqual(check_site.url_for("index.html"), "https://zodyatarot.app/")
+        self.assertEqual(check_site.url_for("faq/index.html"), "https://zodyatarot.app/faq/")
+        self.assertEqual(check_site.url_for("privacy.html"), "https://zodyatarot.app/privacy.html")
+
+    def test_llms_txt_good_links(self):
+        root = self.site()
+        (root / "privacy.html").write_text("")
+        (root / "llms.txt").write_text("- [Home](https://zodyatarot.app/) [P](https://zodyatarot.app/privacy.html)\n")
+        self.assertFalse(any("llms.txt" in x for x in self.problems(root)))
+
+    def test_broken_image_src(self):
+        p = self.problems(self.site(extra='<img src="Assets/gone.webp" alt="">'))
+        self.assertIn("index.html: broken link Assets/gone.webp", p)
+
+    def test_plain_script_is_not_json_ld(self):
+        self.assertEqual(self.problems(self.site(extra='<script>var x = 1;</script>')), [])
+
+    def test_other_link_tags_do_not_replace_the_canonical(self):
+        root = self.site(extra='<link rel="stylesheet" href="https://fonts.example/css"><link rel="alternate" hreflang="en" href="https://zodyatarot.app/">')
+        self.assertEqual(self.problems(root), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
