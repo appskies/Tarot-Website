@@ -10,7 +10,7 @@ e = html.escape
 
 NAV = [("tarot-card-meanings/", "Tarot cards"), ("zodiac-signs/", "Zodiac signs"), ("faq/", "FAQ"), ("contact.html", "Contact")]
 FOOTER = [("tarot-card-meanings/", "Tarot card meanings"), ("zodiac-signs/", "Zodiac signs"),
-          ("zodiac-compatibility/", "Zodiac compatibility"), ("faq/", "FAQ"), ("privacy.html", "Privacy Policy"),
+          ("zodiac-compatibility/", "Zodiac compatibility"), ("best-tarot-apps/", "Best tarot apps"), ("faq/", "FAQ"), ("privacy.html", "Privacy Policy"),
           ("terms.html", "Terms of Service"), ("contact.html", "Contact")]
 
 

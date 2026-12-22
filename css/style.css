@@ -1623,6 +1623,16 @@ h1, h2, h3, h4, h5, h6 {
 .page-cta-badges { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
 .page-cta-badges .app-store-badge { height: 48px; width: auto; }
 
+/* Comparison guide (best-tarot-apps/): one entry per app, grouped under "best for" headings */
+.guide-section { margin-top: 48px; max-width: 760px; }
+.section-lede { color: var(--text-muted); margin-bottom: 4px; }
+.app-entry { margin-top: 18px; padding: 20px 24px; border-radius: 14px; background: var(--card-bg); border: 1px solid rgba(212, 175, 55, 0.18); }
+.app-entry h3 { font-size: 1.12rem; color: var(--text-white); margin: 0 0 2px; font-family: var(--font-body); font-weight: 600; }
+.app-entry .app-maker { color: var(--text-muted); font-size: 0.92rem; margin-bottom: 10px; }
+.app-entry p { color: var(--text-light); }
+.app-entry .app-links { margin: 10px 0 0; font-size: 0.95rem; color: var(--text-muted); }
+.app-entry-ours { background: var(--gradient-card); border-color: rgba(212, 175, 55, 0.45); }
+
 @media (max-width: 640px) {
     .content-main { padding-top: 96px; }
     .card-head { grid-template-columns: 1fr; gap: 20px; }

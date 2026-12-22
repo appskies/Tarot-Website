@@ -11,6 +11,7 @@ Marketing and legal website for **Zodya** (App Store: "Zodya: Tarot AI & Horosco
 - `tarot-card-meanings/`: a hub and 78 card pages. The upright, reversed, love and yes or no texts, the yes/no verdicts and the card images come from the Zodya iOS app at a git ref: `python3 tools/import_app.py --app <path to the Zodya iOS repo> [--ref origin/main]` writes `data/tarot-cards.json` and `Assets/cards/`. Run it again after the app changes a card text.
 - `zodiac-signs/` and `zodiac-compatibility/`: the copy and the traditional element rule are in `tools/zodiac.py` (the app has no per-sign profile text).
 - `faq/`: `tools/faq.py`. Every app fact there must be true of the current release.
+- `best-tarot-apps/`: `tools/comparison.py`. Every fact about another app comes from its own App Store and Google Play listing; re-check all entries and update `CHECKED` before changing the page. No ratings or rankings.
 - `sitemap.xml`, `llms.txt` and the JSON-LD of `index.html`.
 - Site-wide facts (store links, publisher, the one-sentence definition) live in `tools/config.py`.
 

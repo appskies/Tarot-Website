@@ -376,5 +376,45 @@ class CheckGaps(SiteChecks):
         self.assertTrue(any("llms.txt" in x and "faq/" in x for x in self.problems(root)), self.problems(root))
 
 
+class Comparison(unittest.TestCase):
+    def test_every_app_is_sourced_from_its_store_listings(self):
+        import comparison
+        self.assertRegex(comparison.CHECKED, r"^\d{4}-\d{2}-\d{2}$")
+        for key, a in comparison.APPS.items():
+            self.assertRegex(a["ios"], r"^https://apps\.apple\.com/us/app/[\w-]+/id\d+$", key)
+            self.assertRegex(a["play"], r"^https://play\.google\.com/store/apps/details\?id=[\w.]+$", key)
+            self.assertTrue(a["name"] and a["maker"] and a["summary"], key)
+            self.assertFalse({"rating", "ratings", "stars", "score"} & set(a), key)
+
+    def test_each_app_is_in_exactly_one_section(self):
+        import comparison
+        placed = [k for _, _, _, keys in comparison.SECTIONS for k in keys]
+        self.assertEqual(sorted(placed), sorted(comparison.APPS))
+
+    def test_only_zodya_is_ours_and_it_says_so(self):
+        import comparison
+        self.assertEqual([k for k, a in comparison.APPS.items() if a.get("ours")], ["zodya"])
+        self.assertTrue(comparison.APPS["zodya"]["summary"].startswith("Our app."))
+
+    def test_page_discloses_and_lists_every_app(self):
+        import build, comparison
+        path, html = build.comparison_page()
+        self.assertEqual(path, "best-tarot-apps/")
+        self.assertIn("We make Zodya", html)
+        self.assertIn(comparison.CHECKED_TEXT, html)
+        for a in comparison.APPS.values():
+            self.assertIn(a["ios"], html)
+        self.assertNotIn("aggregateRating", html)
+        self.assertNotIn("\u2014", html)
+
+    def test_page_has_an_item_list_of_all_apps(self):
+        import build, comparison, json, re
+        _, html = build.comparison_page()
+        blocks = [json.loads(b) for b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html)]
+        lists = [b for b in blocks if b.get("@type") == "ItemList"]
+        self.assertEqual(len(lists), 1)
+        self.assertEqual(len(lists[0]["itemListElement"]), len(comparison.APPS))
+
+
 if __name__ == "__main__":
     unittest.main()
