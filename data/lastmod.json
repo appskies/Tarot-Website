@@ -1,0 +1,394 @@
+{
+ "contact.html": {
+  "date": "2026-12-22",
+  "sha": "ffdb8728bed03668"
+ },
+ "faq/index.html": {
+  "date": "2026-12-22",
+  "sha": "1d5aa69c7be7f505"
+ },
+ "index.html": {
+  "date": "2026-12-22",
+  "sha": "6b11aaa6f5fb559b"
+ },
+ "privacy.html": {
+  "date": "2026-12-22",
+  "sha": "e14a276b4959cf49"
+ },
+ "tarot-card-meanings/ace-of-cups/index.html": {
+  "date": "2026-12-22",
+  "sha": "7426c3862b9e26cd"
+ },
+ "tarot-card-meanings/ace-of-pentacles/index.html": {
+  "date": "2026-12-22",
+  "sha": "47f26c5d1ef9c4e3"
+ },
+ "tarot-card-meanings/ace-of-swords/index.html": {
+  "date": "2026-12-22",
+  "sha": "8d7c3d170a5b3826"
+ },
+ "tarot-card-meanings/ace-of-wands/index.html": {
+  "date": "2026-12-22",
+  "sha": "96d3f1a5fe49de25"
+ },
+ "tarot-card-meanings/death/index.html": {
+  "date": "2026-12-22",
+  "sha": "d243b9f3967aab86"
+ },
+ "tarot-card-meanings/eight-of-cups/index.html": {
+  "date": "2026-12-22",
+  "sha": "1048862244c61eeb"
+ },
+ "tarot-card-meanings/eight-of-pentacles/index.html": {
+  "date": "2026-12-22",
+  "sha": "07508863fc552159"
+ },
+ "tarot-card-meanings/eight-of-swords/index.html": {
+  "date": "2026-12-22",
+  "sha": "188753c5bbb5693b"
+ },
+ "tarot-card-meanings/eight-of-wands/index.html": {
+  "date": "2026-12-22",
+  "sha": "9bbe23e218cd16f5"
+ },
+ "tarot-card-meanings/five-of-cups/index.html": {
+  "date": "2026-12-22",
+  "sha": "24e9cdd68f1e02b2"
+ },
+ "tarot-card-meanings/five-of-pentacles/index.html": {
+  "date": "2026-12-22",
+  "sha": "611f232e30c9f958"
+ },
+ "tarot-card-meanings/five-of-swords/index.html": {
+  "date": "2026-12-22",
+  "sha": "c6fd6f2775b876ec"
+ },
+ "tarot-card-meanings/five-of-wands/index.html": {
+  "date": "2026-12-22",
+  "sha": "b287a65e90a0d7ba"
+ },
+ "tarot-card-meanings/four-of-cups/index.html": {
+  "date": "2026-12-22",
+  "sha": "e9a3be00ade6ffc7"
+ },
+ "tarot-card-meanings/four-of-pentacles/index.html": {
+  "date": "2026-12-22",
+  "sha": "f04b5ae84ac042f9"
+ },
+ "tarot-card-meanings/four-of-swords/index.html": {
+  "date": "2026-12-22",
+  "sha": "aa852b21bca8c1e4"
+ },
+ "tarot-card-meanings/four-of-wands/index.html": {
+  "date": "2026-12-22",
+  "sha": "2b140c34c90af270"
+ },
+ "tarot-card-meanings/index.html": {
+  "date": "2026-12-22",
+  "sha": "7ace0b9052430c84"
+ },
+ "tarot-card-meanings/judgement/index.html": {
+  "date": "2026-12-22",
+  "sha": "a0fff6acbd4ecec7"
+ },
+ "tarot-card-meanings/justice/index.html": {
+  "date": "2026-12-22",
+  "sha": "761f5bd8b5d420ff"
+ },
+ "tarot-card-meanings/king-of-cups/index.html": {
+  "date": "2026-12-22",
+  "sha": "5542b4417f22202f"
+ },
+ "tarot-card-meanings/king-of-pentacles/index.html": {
+  "date": "2026-12-22",
+  "sha": "ef8053a5fbdce291"
+ },
+ "tarot-card-meanings/king-of-swords/index.html": {
+  "date": "2026-12-22",
+  "sha": "8ddceec38d347c2f"
+ },
+ "tarot-card-meanings/king-of-wands/index.html": {
+  "date": "2026-12-22",
+  "sha": "f92b3847f02adee8"
+ },
+ "tarot-card-meanings/knight-of-cups/index.html": {
+  "date": "2026-12-22",
+  "sha": "94d8d78d4fca9162"
+ },
+ "tarot-card-meanings/knight-of-pentacles/index.html": {
+  "date": "2026-12-22",
+  "sha": "2610436745cb709d"
+ },
+ "tarot-card-meanings/knight-of-swords/index.html": {
+  "date": "2026-12-22",
+  "sha": "a0cf238d5732f63d"
+ },
+ "tarot-card-meanings/knight-of-wands/index.html": {
+  "date": "2026-12-22",
+  "sha": "ef4ef4006376b9b2"
+ },
+ "tarot-card-meanings/nine-of-cups/index.html": {
+  "date": "2026-12-22",
+  "sha": "8361df859a7dd5c7"
+ },
+ "tarot-card-meanings/nine-of-pentacles/index.html": {
+  "date": "2026-12-22",
+  "sha": "3094a787c723436c"
+ },
+ "tarot-card-meanings/nine-of-swords/index.html": {
+  "date": "2026-12-22",
+  "sha": "046cc40d534c6a93"
+ },
+ "tarot-card-meanings/nine-of-wands/index.html": {
+  "date": "2026-12-22",
+  "sha": "48144915a66f96fe"
+ },
+ "tarot-card-meanings/page-of-cups/index.html": {
+  "date": "2026-12-22",
+  "sha": "9b7eacf920d27e3c"
+ },
+ "tarot-card-meanings/page-of-pentacles/index.html": {
+  "date": "2026-12-22",
+  "sha": "ad7bdfae1de4d4db"
+ },
+ "tarot-card-meanings/page-of-swords/index.html": {
+  "date": "2026-12-22",
+  "sha": "2227c673b6c549d3"
+ },
+ "tarot-card-meanings/page-of-wands/index.html": {
+  "date": "2026-12-22",
+  "sha": "db3a33c087d80445"
+ },
+ "tarot-card-meanings/queen-of-cups/index.html": {
+  "date": "2026-12-22",
+  "sha": "ed251e77fcc401a3"
+ },
+ "tarot-card-meanings/queen-of-pentacles/index.html": {
+  "date": "2026-12-22",
+  "sha": "ca21fa08f534eb65"
+ },
+ "tarot-card-meanings/queen-of-swords/index.html": {
+  "date": "2026-12-22",
+  "sha": "244417860c895e14"
+ },
+ "tarot-card-meanings/queen-of-wands/index.html": {
+  "date": "2026-12-22",
+  "sha": "6522977c3467d353"
+ },
+ "tarot-card-meanings/seven-of-cups/index.html": {
+  "date": "2026-12-22",
+  "sha": "b838ae3f7c8c992a"
+ },
+ "tarot-card-meanings/seven-of-pentacles/index.html": {
+  "date": "2026-12-22",
+  "sha": "367d5326d2794b35"
+ },
+ "tarot-card-meanings/seven-of-swords/index.html": {
+  "date": "2026-12-22",
+  "sha": "ddfa1612fdfc9728"
+ },
+ "tarot-card-meanings/seven-of-wands/index.html": {
+  "date": "2026-12-22",
+  "sha": "dba3f52153ea618d"
+ },
+ "tarot-card-meanings/six-of-cups/index.html": {
+  "date": "2026-12-22",
+  "sha": "c524bada237cd07d"
+ },
+ "tarot-card-meanings/six-of-pentacles/index.html": {
+  "date": "2026-12-22",
+  "sha": "e1708e24414a34c9"
+ },
+ "tarot-card-meanings/six-of-swords/index.html": {
+  "date": "2026-12-22",
+  "sha": "f8f56bc8e4239bcc"
+ },
+ "tarot-card-meanings/six-of-wands/index.html": {
+  "date": "2026-12-22",
+  "sha": "00be8f0404f7c18b"
+ },
+ "tarot-card-meanings/strength/index.html": {
+  "date": "2026-12-22",
+  "sha": "652640c70b3ecb9b"
+ },
+ "tarot-card-meanings/temperance/index.html": {
+  "date": "2026-12-22",
+  "sha": "5eb19858f20f6d8a"
+ },
+ "tarot-card-meanings/ten-of-cups/index.html": {
+  "date": "2026-12-22",
+  "sha": "8fa0a6cc6b0368ab"
+ },
+ "tarot-card-meanings/ten-of-pentacles/index.html": {
+  "date": "2026-12-22",
+  "sha": "ee880329acf29f5b"
+ },
+ "tarot-card-meanings/ten-of-swords/index.html": {
+  "date": "2026-12-22",
+  "sha": "13bfe9fc9f24ad40"
+ },
+ "tarot-card-meanings/ten-of-wands/index.html": {
+  "date": "2026-12-22",
+  "sha": "330a04f933f38c5b"
+ },
+ "tarot-card-meanings/the-chariot/index.html": {
+  "date": "2026-12-22",
+  "sha": "675a65f0501860e8"
+ },
+ "tarot-card-meanings/the-devil/index.html": {
+  "date": "2026-12-22",
+  "sha": "c0bf9164dae73884"
+ },
+ "tarot-card-meanings/the-emperor/index.html": {
+  "date": "2026-12-22",
+  "sha": "a387426d2fb0f83b"
+ },
+ "tarot-card-meanings/the-empress/index.html": {
+  "date": "2026-12-22",
+  "sha": "10b39fde2e30bce4"
+ },
+ "tarot-card-meanings/the-fool/index.html": {
+  "date": "2026-12-22",
+  "sha": "c8a7cb7fb3184804"
+ },
+ "tarot-card-meanings/the-hanged-man/index.html": {
+  "date": "2026-12-22",
+  "sha": "3d295b1f58b506d7"
+ },
+ "tarot-card-meanings/the-hermit/index.html": {
+  "date": "2026-12-22",
+  "sha": "ddf7a9fbf9af647e"
+ },
+ "tarot-card-meanings/the-hierophant/index.html": {
+  "date": "2026-12-22",
+  "sha": "218d408b35125c33"
+ },
+ "tarot-card-meanings/the-high-priestess/index.html": {
+  "date": "2026-12-22",
+  "sha": "718e962ec58fb4f4"
+ },
+ "tarot-card-meanings/the-lovers/index.html": {
+  "date": "2026-12-22",
+  "sha": "3d3a9c30f08a9b5c"
+ },
+ "tarot-card-meanings/the-magician/index.html": {
+  "date": "2026-12-22",
+  "sha": "5863797ba573cbcf"
+ },
+ "tarot-card-meanings/the-moon/index.html": {
+  "date": "2026-12-22",
+  "sha": "08c37aa63b5ebc35"
+ },
+ "tarot-card-meanings/the-star/index.html": {
+  "date": "2026-12-22",
+  "sha": "bd68a005421593ad"
+ },
+ "tarot-card-meanings/the-sun/index.html": {
+  "date": "2026-12-22",
+  "sha": "2129848a77fcb35e"
+ },
+ "tarot-card-meanings/the-tower/index.html": {
+  "date": "2026-12-22",
+  "sha": "7a40af055ec7aae3"
+ },
+ "tarot-card-meanings/the-world/index.html": {
+  "date": "2026-12-22",
+  "sha": "eee02cebeb7f8535"
+ },
+ "tarot-card-meanings/three-of-cups/index.html": {
+  "date": "2026-12-22",
+  "sha": "14d708ffc30a15f3"
+ },
+ "tarot-card-meanings/three-of-pentacles/index.html": {
+  "date": "2026-12-22",
+  "sha": "b36b9aa9035db4d2"
+ },
+ "tarot-card-meanings/three-of-swords/index.html": {
+  "date": "2026-12-22",
+  "sha": "850d397bd52f2734"
+ },
+ "tarot-card-meanings/three-of-wands/index.html": {
+  "date": "2026-12-22",
+  "sha": "a25a4c35eacf17b1"
+ },
+ "tarot-card-meanings/two-of-cups/index.html": {
+  "date": "2026-12-22",
+  "sha": "e5351aed2ef9350d"
+ },
+ "tarot-card-meanings/two-of-pentacles/index.html": {
+  "date": "2026-12-22",
+  "sha": "587c81c089c2d92c"
+ },
+ "tarot-card-meanings/two-of-swords/index.html": {
+  "date": "2026-12-22",
+  "sha": "043255803b5468be"
+ },
+ "tarot-card-meanings/two-of-wands/index.html": {
+  "date": "2026-12-22",
+  "sha": "ca9ec7b1eeaa2235"
+ },
+ "tarot-card-meanings/wheel-of-fortune/index.html": {
+  "date": "2026-12-22",
+  "sha": "08cceb69d3f88ad0"
+ },
+ "terms.html": {
+  "date": "2026-12-22",
+  "sha": "a8603be76ca32eb8"
+ },
+ "zodiac-compatibility/index.html": {
+  "date": "2026-12-22",
+  "sha": "bb121982bc5c52cb"
+ },
+ "zodiac-signs/aquarius/index.html": {
+  "date": "2026-12-22",
+  "sha": "c4972a68047b3c05"
+ },
+ "zodiac-signs/aries/index.html": {
+  "date": "2026-12-22",
+  "sha": "095b680908b1b2e0"
+ },
+ "zodiac-signs/cancer/index.html": {
+  "date": "2026-12-22",
+  "sha": "ceea52166588b607"
+ },
+ "zodiac-signs/capricorn/index.html": {
+  "date": "2026-12-22",
+  "sha": "058ce1688203d452"
+ },
+ "zodiac-signs/gemini/index.html": {
+  "date": "2026-12-22",
+  "sha": "00e114efd3c15cb9"
+ },
+ "zodiac-signs/index.html": {
+  "date": "2026-12-22",
+  "sha": "7bfdc91c0244f3d0"
+ },
+ "zodiac-signs/leo/index.html": {
+  "date": "2026-12-22",
+  "sha": "7a66566ccdef998a"
+ },
+ "zodiac-signs/libra/index.html": {
+  "date": "2026-12-22",
+  "sha": "92cd91e56daedfc4"
+ },
+ "zodiac-signs/pisces/index.html": {
+  "date": "2026-12-22",
+  "sha": "d7a877c436659366"
+ },
+ "zodiac-signs/sagittarius/index.html": {
+  "date": "2026-12-22",
+  "sha": "2c7c61df69d1c890"
+ },
+ "zodiac-signs/scorpio/index.html": {
+  "date": "2026-12-22",
+  "sha": "505efc8358bbf2f8"
+ },
+ "zodiac-signs/taurus/index.html": {
+  "date": "2026-12-22",
+  "sha": "0ef9e63581d3a5a0"
+ },
+ "zodiac-signs/virgo/index.html": {
+  "date": "2026-12-22",
+  "sha": "5b7a72334249c2c1"
+ }
+}

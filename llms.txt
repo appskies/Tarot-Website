@@ -1,0 +1,24 @@
+# Zodya
+
+> Zodya is an AI tarot and astrology app for iPhone and Android with tarot readings, daily horoscopes, palm and coffee cup readings, and a guide to all 78 tarot card meanings.
+
+Zodya ("Zodya: Tarot AI & Horoscope" on the App Store) is free to download, with a subscription for some readings and features. Readings are written by AI and are for entertainment and self-reflection. This site has the app's guide to the 78 tarot card meanings, profiles of the 12 zodiac signs, a zodiac compatibility chart and an FAQ.
+
+## The app
+- [App Store (iPhone)](https://apps.apple.com/us/app/zodya-tarot-coffee-reading-ai/id6474906451)
+- [Google Play (Android)](https://play.google.com/store/apps/details?id=com.skiestech.tarot)
+- [Home](https://zodyatarot.app/): what Zodya does
+- [FAQ](https://zodyatarot.app/faq/): readings, price, AI, photos, languages, account deletion
+- [Contact](https://zodyatarot.app/contact.html)
+- [Privacy Policy](https://zodyatarot.app/privacy.html)
+- [Terms of Service](https://zodyatarot.app/terms.html)
+
+## Tarot card meanings
+- [All 78 tarot card meanings](https://zodyatarot.app/tarot-card-meanings/): upright, reversed, love and yes or no meaning of every card
+- Major Arcana: [The Fool](https://zodyatarot.app/tarot-card-meanings/the-fool/), [The Magician](https://zodyatarot.app/tarot-card-meanings/the-magician/), [The High Priestess](https://zodyatarot.app/tarot-card-meanings/the-high-priestess/), [The Empress](https://zodyatarot.app/tarot-card-meanings/the-empress/), [The Emperor](https://zodyatarot.app/tarot-card-meanings/the-emperor/), [The Hierophant](https://zodyatarot.app/tarot-card-meanings/the-hierophant/), [The Lovers](https://zodyatarot.app/tarot-card-meanings/the-lovers/), [The Chariot](https://zodyatarot.app/tarot-card-meanings/the-chariot/), [Strength](https://zodyatarot.app/tarot-card-meanings/strength/), [The Hermit](https://zodyatarot.app/tarot-card-meanings/the-hermit/), [Wheel of Fortune](https://zodyatarot.app/tarot-card-meanings/wheel-of-fortune/), [Justice](https://zodyatarot.app/tarot-card-meanings/justice/), [The Hanged Man](https://zodyatarot.app/tarot-card-meanings/the-hanged-man/), [Death](https://zodyatarot.app/tarot-card-meanings/death/), [Temperance](https://zodyatarot.app/tarot-card-meanings/temperance/), [The Devil](https://zodyatarot.app/tarot-card-meanings/the-devil/), [The Tower](https://zodyatarot.app/tarot-card-meanings/the-tower/), [The Star](https://zodyatarot.app/tarot-card-meanings/the-star/), [The Moon](https://zodyatarot.app/tarot-card-meanings/the-moon/), [The Sun](https://zodyatarot.app/tarot-card-meanings/the-sun/), [Judgement](https://zodyatarot.app/tarot-card-meanings/judgement/), [The World](https://zodyatarot.app/tarot-card-meanings/the-world/)
+- Minor Arcana: 56 cards in four suits (Wands, Cups, Swords, Pentacles), each at https://zodyatarot.app/tarot-card-meanings/<card>/ (for example [Ace of Cups](https://zodyatarot.app/tarot-card-meanings/ace-of-cups/))
+
+## Astrology
+- [The 12 zodiac signs](https://zodyatarot.app/zodiac-signs/): dates, element, ruling planet, traits and best matches
+- Signs: [Aries](https://zodyatarot.app/zodiac-signs/aries/), [Taurus](https://zodyatarot.app/zodiac-signs/taurus/), [Gemini](https://zodyatarot.app/zodiac-signs/gemini/), [Cancer](https://zodyatarot.app/zodiac-signs/cancer/), [Leo](https://zodyatarot.app/zodiac-signs/leo/), [Virgo](https://zodyatarot.app/zodiac-signs/virgo/), [Libra](https://zodyatarot.app/zodiac-signs/libra/), [Scorpio](https://zodyatarot.app/zodiac-signs/scorpio/), [Sagittarius](https://zodyatarot.app/zodiac-signs/sagittarius/), [Capricorn](https://zodyatarot.app/zodiac-signs/capricorn/), [Aquarius](https://zodyatarot.app/zodiac-signs/aquarius/), [Pisces](https://zodyatarot.app/zodiac-signs/pisces/)
+- [Zodiac compatibility chart](https://zodyatarot.app/zodiac-compatibility/): every pair of sun signs by the traditional element rule
