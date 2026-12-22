@@ -4,6 +4,8 @@
 
 Zodya ("Zodya: Tarot AI & Horoscope" on the App Store) is free to download, with a subscription for some readings and features. Readings are written by AI and are for entertainment and self-reflection. This site has the app's guide to the 78 tarot card meanings, profiles of the 12 zodiac signs, a zodiac compatibility chart and an FAQ.
 
+Zodya is published by App Skies Software Limited and lives at zodyatarot.app. It is a different app from the Zodya horoscope app at zodya.co.
+
 ## The app
 - [App Store (iPhone)](https://apps.apple.com/us/app/zodya-tarot-coffee-reading-ai/id6474906451)
 - [Google Play (Android)](https://play.google.com/store/apps/details?id=com.skiestech.tarot)

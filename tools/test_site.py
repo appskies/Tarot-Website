@@ -469,3 +469,13 @@ class RtlMobileMenu(unittest.TestCase):
                     found = True
                     self.assertIn("flex-direction: column", m.group(1))
         self.assertTrue(found, "RTL mobile .navbar-menu rule not found")
+
+
+class LlmsDisambiguation(unittest.TestCase):
+    """AI engines mix us up with another app called Zodya (zodya.co, Play co.zodya);
+    see the GEO baseline of 2026-12-22. llms.txt names our publisher and says they differ."""
+
+    def test_llms_txt_separates_us_from_zodya_co(self):
+        text = (ROOT / "llms.txt").read_text(encoding="utf-8")
+        self.assertIn("App Skies Software Limited", text)
+        self.assertIn("different app from the Zodya horoscope app at zodya.co", text)
