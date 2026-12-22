@@ -479,3 +479,12 @@ class LlmsDisambiguation(unittest.TestCase):
         text = (ROOT / "llms.txt").read_text(encoding="utf-8")
         self.assertIn("App Skies Software Limited", text)
         self.assertIn("different app from the Zodya horoscope app at zodya.co", text)
+
+
+class SearchConsoleVerification(unittest.TestCase):
+    """Google Search Console verifies zodyatarot.app with a meta tag on the home page.
+    Removing it un-verifies the property (sitemaps and indexing reports stop)."""
+
+    def test_home_has_google_site_verification(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertRegex(html, r'<meta name="google-site-verification" content="[A-Za-z0-9_-]{20,}">')
