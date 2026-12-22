@@ -641,6 +641,31 @@ h1, h2, h3, h4, h5, h6 {
     margin-bottom: 15px;
 }
 
+/* Fifth star, filled only as far as the score (4.4 = 40%) */
+.star-partial {
+    display: inline-block;
+    position: relative;
+    letter-spacing: 0;
+}
+
+/* In RTL the letter-spacing of the four full stars falls on their other side */
+[dir="rtl"] .star-partial {
+    margin-inline-start: 5px;
+}
+
+.star-empty {
+    filter: grayscale(1);
+    opacity: 0.35;
+}
+
+.star-fill {
+    position: absolute;
+    top: 0;
+    inset-inline-start: 0;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
 .rating-score {
     font-family: var(--font-heading);
     font-size: 4rem;

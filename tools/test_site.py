@@ -582,6 +582,34 @@ class NoInventedTestimonials(unittest.TestCase):
         self.assertIsNotNone(hero)
         self.assertEqual(hero.group(1), block.group(1))
 
+    def test_rating_block_names_only_the_app_store(self):
+        """4.4 is the App Store average (1,355 ratings over all storefronts, 2026-12-22). Google Play has its own."""
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        shown = re.search(r'data-i18n="rating.basedOn">([^<]+)<', html).group(1)
+        self.assertEqual(shown, "1,300+ App Store ratings worldwide")
+        for lang in ("en", "ar"):
+            text = json.loads((ROOT / "locales" / f"{lang}.json").read_text(encoding="utf-8"))["rating"]["basedOn"]
+            self.assertIn("1,300", text, lang)
+            self.assertNotIn("Google Play", text, lang)
+
+    def test_stars_are_filled_to_the_score(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        score = float(re.search(r'class="rating-score">(\d\.\d)', html).group(1))
+        full = re.search(r'class="stars-full">(⭐+)<', html)
+        self.assertIsNotNone(full)
+        part = re.search(r'class="star-fill" style="width: (\d+)%"', html)
+        self.assertIsNotNone(part)
+        self.assertAlmostEqual(len(full.group(1)) + int(part.group(1)) / 100, score)
+
+    def test_no_most_trusted_claim(self):
+        """A superlative needs proof; the page states the country count instead."""
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn(">Trusted in 100+ countries<", html)
+        self.assertNotIn("most trusted", html.lower())
+        ar = json.loads((ROOT / "locales" / "ar.json").read_text(encoding="utf-8"))
+        self.assertIn("100", ar["whyZodya"]["sectionSubtitle"])
+        self.assertNotIn("الأكثر موثوقية", ar["whyZodya"]["sectionSubtitle"])
+
     def test_slider_code_is_gone(self):
         js = (ROOT / "js" / "main.js").read_text(encoding="utf-8")
         css = (ROOT / "css" / "style.css").read_text(encoding="utf-8")
