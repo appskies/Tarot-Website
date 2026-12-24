@@ -12,6 +12,7 @@ Marketing and legal website for **Zodya** (App Store: "Zodya: Tarot AI & Horosco
 - `zodiac-signs/` and `zodiac-compatibility/`: the copy and the traditional element rule are in `tools/zodiac.py` (the app has no per-sign profile text).
 - `faq/`: `tools/faq.py`. Every app fact there must be true of the current release.
 - `best-tarot-apps/`: `tools/comparison.py`. Every fact about another app comes from its own App Store and Google Play listing; re-check all entries and update `CHECKED` before changing the page. No ratings or rankings.
+- `labyrinthos-alternative/` and `co-star-alternative/`: `tools/alternatives.py`, same sourcing rule as `best-tarot-apps/`.
 - `sitemap.xml`, `llms.txt` and the JSON-LD of `index.html`.
 - Site-wide facts (store links, publisher, the one-sentence definition) live in `tools/config.py`.
 

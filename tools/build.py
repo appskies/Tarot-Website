@@ -6,6 +6,7 @@
 - tarot-card-meanings/: a hub and 78 card pages from data/tarot-cards.json (tools/import_app.py writes it from the app)
 - zodiac-signs/: a hub and 12 sign pages, zodiac-compatibility/: the compatibility chart (tools/zodiac.py)
 - faq/: the FAQ with FAQPage JSON-LD (tools/faq.py)
+- best-tarot-apps/ (tools/comparison.py), labyrinthos-alternative/ and co-star-alternative/ (tools/alternatives.py)
 - sitemap.xml and llms.txt from the list of pages
 
 GitHub Pages serves the repository as it is, so the output is committed. Never edit generated pages by hand.
@@ -14,7 +15,7 @@ import datetime, hashlib, html, json, pathlib, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-import cards, comparison, config, zodiac, faq, layout  # noqa: E402
+import alternatives, cards, comparison, config, zodiac, faq, layout  # noqa: E402
 from config import SITE, DEFINITION, APP_STORE, PLAY, STORE_NAME  # noqa: E402
 
 e = html.escape
@@ -274,27 +275,84 @@ def faq_page():
                              body=body, blocks=[layout.breadcrumbs([("Home", ""), ("FAQ", path)]), layout.faq_block(faq.FAQ)], current="faq/")
 
 
-def comparison_page():
-    """best-tarot-apps/: apps grouped by what they do best, from their own store listings (tools/comparison.py)."""
-    path = "best-tarot-apps/"
-
-    def entry(key):
-        a = comparison.APPS[key]
-        ours = a.get("ours", False)
-        ios = APP_STORE if ours else a["ios"]
-        play = config.PLAY_FROM_SITE.format(campaign="comparison") if ours else a["play"]
-        rel = "" if ours else ' rel="noopener"'
-        return f"""                <article class="app-entry{' app-entry-ours' if ours else ''}" id="{key}">
+def app_entry(key, campaign, more=""):
+    """One app from tools/comparison.py as a box: name, maker, summary, store links and an optional extra line."""
+    a = comparison.APPS[key]
+    ours = a.get("ours", False)
+    ios = APP_STORE if ours else a["ios"]
+    play = config.PLAY_FROM_SITE.format(campaign=campaign) if ours else a["play"]
+    rel = "" if ours else ' rel="noopener"'
+    return f"""                <article class="app-entry{' app-entry-ours' if ours else ''}" id="{key}">
                     <h3>{e(a['name'])}</h3>
                     <p class="app-maker">By {e(a['maker'])}</p>
                     <p>{e(a['summary'])}</p>
-                    <p class="app-links">iPhone and Android, free to download with in-app purchases: <a href="{e(ios)}"{rel}>App Store</a>, <a href="{e(play)}"{rel}>Google Play</a></p>
+                    <p class="app-links">iPhone and Android, free to download with in-app purchases: <a href="{e(ios)}"{rel}>App Store</a>, <a href="{e(play)}"{rel}>Google Play</a></p>{more}
                 </article>"""
+
+
+def alternative_page(slug):
+    """<app>-alternative/: Zodya next to one well-known app, from both store listings (tools/alternatives.py)."""
+    p = alternatives.PAGES[slug]
+    path, name = f"{slug}/", p["name"]
+    rows = "\n".join(f"""                        <tr><th scope="row">{e(label)}</th><td>{e(ours)}</td><td>{e(other)}</td></tr>"""
+                     for label, other, ours in p["rows"])
+    reasons = lambda items: "\n".join(f"                    <li>{e(i)}</li>" for i in items)
+    questions = "\n".join(f"""                <h3>{e(q)}</h3>
+                <p>{e(a)}</p>""" for q, a in p["faq"])
+    body = f"""        <div class="container article">
+            <nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a> / <a href="../best-tarot-apps/">Best tarot apps</a> / <span>{e(name)} alternative</span></nav>
+            <h1 class="article-title">{e(p['h1'])}</h1>
+            <p class="lede">{e(p['lede'])}</p>
+            <section class="guide-section" id="compare">
+                <h2>Zodya and {e(name)} side by side</h2>
+                <div class="table-scroll" tabindex="0" role="region" aria-label="Zodya and {e(name)} side by side">
+                    <table class="versus-table">
+                        <thead><tr><td></td><th scope="col">Zodya</th><th scope="col">{e(name)}</th></tr></thead>
+                        <tbody>
+{rows}
+                        </tbody>
+                    </table>
+                </div>
+                <p class="section-lede versus-note">We make Zodya, so this page is not neutral. The facts about {e(name)} come from its own App Store and Google Play listings, checked on {alternatives.CHECKED_TEXT}. Zodya is not affiliated with {e(name)}.</p>
+            </section>
+            <section class="guide-section" id="choose-zodya">
+                <h2>Choose Zodya if</h2>
+                <ul class="reasons">
+{reasons(p['choose_zodya'])}
+                </ul>
+            </section>
+            <section class="guide-section" id="choose-other">
+                <h2>Stay with {e(name)} if</h2>
+                <ul class="reasons">
+{reasons(p['choose_other'])}
+                </ul>
+                <p class="app-links">{e(name)}: <a href="{e(comparison.APPS[p['app']]['ios'])}" rel="noopener">App Store</a>, <a href="{e(comparison.APPS[p['app']]['play'])}" rel="noopener">Google Play</a></p>
+            </section>{layout.store_cta(1, slug)}
+            <section class="guide-section" id="others">
+                <h2>Other apps like {e(name)}</h2>
+                <p class="section-lede">Descriptions are our summaries of each app's own store listing, checked on {comparison.CHECKED_TEXT}. More in our <a href="../best-tarot-apps/">guide to tarot and astrology apps</a>.</p>
+{chr(10).join(app_entry(k, slug) for k in p['others'])}
+            </section>
+            <section class="quick-answers">
+                <h2>Common questions</h2>
+{questions}
+            </section>
+        </div>"""
+    return path, layout.page(path=path, depth=1, title=p["title"], description=p["description"], body=body, current=None,
+                             blocks=[layout.breadcrumbs([("Home", ""), ("Best tarot apps", "best-tarot-apps/"), (f"{name} alternative", path)]),
+                                     layout.faq_block(p["faq"])])
+
+
+def comparison_page():
+    """best-tarot-apps/: apps grouped by what they do best, from their own store listings (tools/comparison.py)."""
+    path = "best-tarot-apps/"
+    versus = {p["app"]: f"""
+                    <p class="app-links"><a href="../{slug}/">See {e(p['name'])} and Zodya side by side</a></p>""" for slug, p in alternatives.PAGES.items()}
 
     sections = "\n".join(f"""            <section class="guide-section" id="{sid}">
                 <h2>{e(heading)}</h2>
                 <p class="section-lede">{e(intro)}</p>
-{chr(10).join(entry(k) for k in keys)}
+{chr(10).join(app_entry(k, "comparison", versus.get(k, "")) for k in keys)}
             </section>""" for sid, heading, intro, keys in comparison.SECTIONS)
     quick = "\n".join(f"""                <h3>{e(q)}</h3>
                 <p>{e(a)}</p>""" for q, a in comparison.QUICK)
@@ -346,12 +404,14 @@ def sitemap(paths, dates):
 
 def llms(deck):
     major = ", ".join(f"[{c['name']}]({SITE}tarot-card-meanings/{c['slug']}/)" for c in deck if c["arcana"] == "Major")
+    versus = "\n".join(f"- [{p['name']} alternative]({SITE}{slug}/): Zodya and {p['name']} side by side, when to choose each one, and other apps like {p['name']}."
+                       for slug, p in alternatives.PAGES.items())
     signs = ", ".join(f"[{s['name']}]({SITE}zodiac-signs/{zodiac.slug(s)}/)" for s in zodiac.SIGNS)
     return f"""# Zodya
 
 > {DEFINITION}
 
-Zodya ("{STORE_NAME}" on the App Store) is free to download, with a subscription for some readings and features. Readings are written by AI and are for entertainment and self-reflection. This site has the app's guide to the 78 tarot card meanings, profiles of the 12 zodiac signs, a zodiac compatibility chart and an FAQ.
+Zodya ("{STORE_NAME}" on the App Store) is free to download, with a subscription for some readings and features. It also has a birth chart with your Sun, Moon and rising sign. Readings are written by AI and are for entertainment and self-reflection. This site has the app's guide to the 78 tarot card meanings, profiles of the 12 zodiac signs, a zodiac compatibility chart and an FAQ.
 
 Zodya is published by App Skies Software Limited and lives at zodyatarot.app. It is a different app from the Zodya horoscope app at zodya.co.
 
@@ -376,6 +436,7 @@ Zodya is published by App Skies Software Limited and lives at zodyatarot.app. It
 
 ## Choosing an app
 - [Best tarot and astrology apps]({SITE}best-tarot-apps/): well-known apps grouped by what they do best (learning tarot, birth charts, live readers, coffee cup readings), from their own store listings. Written by the makers of Zodya.
+{versus}
 """
 
 
@@ -429,9 +490,10 @@ def main():
         raise SystemExit(f"expected 78 cards, found {len(deck)}")
     pages = [card_page(c, deck) for c in deck] + [cards_hub(deck)]
     pages += [sign_page(s, deck) for s in zodiac.SIGNS] + [signs_hub(), compatibility_page(), faq_page(), comparison_page()]
+    pages += [alternative_page(slug) for slug in alternatives.PAGES]
     for path, text in pages:
         write(file_for(path), text)
-    order = ["", "faq/", "tarot-card-meanings/", "zodiac-signs/", "zodiac-compatibility/", "best-tarot-apps/", "contact.html", "privacy.html", "terms.html"]
+    order = ["", "faq/", "tarot-card-meanings/", "zodiac-signs/", "zodiac-compatibility/", "best-tarot-apps/", *(f"{slug}/" for slug in alternatives.PAGES), "contact.html", "privacy.html", "terms.html"]
     order += [p for p, _ in pages if p not in order]
     manifest_path = ROOT / "data" / "lastmod.json"
     old = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}

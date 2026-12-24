@@ -1,19 +1,27 @@
 {
  "best-tarot-apps/index.html": {
-  "date": "2026-12-22",
-  "sha": "221d68c19cf335bb"
+  "date": "2026-12-24",
+  "sha": "b654838e1a0cba30"
+ },
+ "co-star-alternative/index.html": {
+  "date": "2026-12-24",
+  "sha": "7ae748f0f099dab3"
  },
  "contact.html": {
   "date": "2026-12-22",
   "sha": "5736550d5f3667e5"
  },
  "faq/index.html": {
-  "date": "2026-12-22",
-  "sha": "3ab98a89958b3c52"
+  "date": "2026-12-24",
+  "sha": "b1537be6ce079ca3"
  },
  "index.html": {
   "date": "2026-12-22",
   "sha": "952a9bafeccfdc3f"
+ },
+ "labyrinthos-alternative/index.html": {
+  "date": "2026-12-24",
+  "sha": "c1b73d1ff4fe870b"
  },
  "privacy.html": {
   "date": "2026-12-22",

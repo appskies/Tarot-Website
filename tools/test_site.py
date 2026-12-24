@@ -616,3 +616,78 @@ class NoInventedTestimonials(unittest.TestCase):
         self.assertNotIn("initTestimonialSlider", js)
         self.assertNotIn(".testimonial", css)
         self.assertNotIn(".slider-", css)
+
+
+class AlternativePages(unittest.TestCase):
+    """labyrinthos-alternative/ and co-star-alternative/: sourced, disclosed, and useful to a reader who came for the other app."""
+
+    def pages(self):
+        import alternatives, build
+        return {slug: build.alternative_page(slug) for slug in alternatives.PAGES}
+
+    def test_both_pages_exist_with_their_own_path(self):
+        self.assertEqual({p for p, _ in self.pages().values()}, {"labyrinthos-alternative/", "co-star-alternative/"})
+
+    def test_page_discloses_us_the_check_date_and_no_affiliation(self):
+        import alternatives, comparison
+        for slug, (_, html) in self.pages().items():
+            self.assertIn("We make Zodya", html, slug)
+            self.assertIn(alternatives.CHECKED_TEXT, html, slug)
+            self.assertIn("not affiliated with", html, slug)
+            self.assertIn(comparison.APPS[alternatives.PAGES[slug]["app"]]["ios"], html, slug)
+            self.assertNotIn("aggregateRating", html, slug)
+            self.assertNotIn("\u2014", html, slug)
+
+    def test_page_says_when_the_other_app_is_the_better_choice(self):
+        import alternatives
+        for slug, p in alternatives.PAGES.items():
+            self.assertGreaterEqual(len(p["choose_other"]), 2, slug)
+            self.assertGreaterEqual(len(p["choose_zodya"]), 2, slug)
+
+    def test_every_table_row_has_both_answers(self):
+        import alternatives
+        for slug, p in alternatives.PAGES.items():
+            for row in p["rows"]:
+                self.assertEqual(len(row), 3, slug)
+                self.assertTrue(all(cell.strip() for cell in row), slug)
+
+    def test_other_options_are_known_apps_and_never_the_two_compared(self):
+        import alternatives, comparison
+        for slug, p in alternatives.PAGES.items():
+            self.assertTrue(p["others"], slug)
+            for key in p["others"]:
+                self.assertIn(key, comparison.APPS, slug)
+                self.assertNotIn(key, ("zodya", p["app"]), slug)
+
+    def test_faq_json_ld_matches_the_page(self):
+        import alternatives, json, re
+        for slug, (_, html) in self.pages().items():
+            blocks = [json.loads(b) for b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html)]
+            faqs = [b for b in blocks if b.get("@type") == "FAQPage"]
+            self.assertEqual(len(faqs), 1, slug)
+            self.assertEqual([q["name"] for q in faqs[0]["mainEntity"]], [q for q, _ in alternatives.PAGES[slug]["faq"]], slug)
+
+    def test_guide_and_llms_txt_link_to_both_pages(self):
+        import build
+        _, guide = build.comparison_page()
+        llms = build.llms(build.load_cards())
+        for path, _ in self.pages().values():
+            self.assertIn(f'href="../{path}"', guide)
+            self.assertIn(f"https://zodyatarot.app/{path}", llms)
+
+
+class BirthChartFact(unittest.TestCase):
+    """The app has a birth chart on both platforms (natalChartEnabled and natalChartEnabledAndroid, on since 2026-10);
+    the site must say so, and must not promise more than Sun, Moon and rising sign."""
+
+    def test_faq_answers_the_birth_chart_question(self):
+        import faq
+        answers = [a for q, a in faq.FAQ if "birth chart" in q.lower()]
+        self.assertEqual(len(answers), 1)
+        for word in ("Sun", "Moon", "rising"):
+            self.assertIn(word, answers[0])
+
+    def test_guide_and_llms_txt_mention_it(self):
+        import build, comparison
+        self.assertIn("birth chart", comparison.APPS["zodya"]["summary"])
+        self.assertIn("birth chart with your Sun, Moon and rising sign", build.llms(build.load_cards()))
