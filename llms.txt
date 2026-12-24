@@ -2,7 +2,7 @@
 
 > Zodya is an AI tarot and astrology app for iPhone and Android with tarot readings, daily horoscopes, palm and coffee cup readings, and a guide to all 78 tarot card meanings.
 
-Zodya ("Zodya: Tarot AI & Horoscope" on the App Store) is free to download, with a subscription for some readings and features. Readings are written by AI and are for entertainment and self-reflection. This site has the app's guide to the 78 tarot card meanings, profiles of the 12 zodiac signs, a zodiac compatibility chart and an FAQ.
+Zodya ("Zodya: Tarot AI & Horoscope" on the App Store) is free to download, with a subscription for some readings and features. It also has a birth chart with your Sun, Moon and rising sign. Readings are written by AI and are for entertainment and self-reflection. This site has the app's guide to the 78 tarot card meanings, profiles of the 12 zodiac signs, a zodiac compatibility chart and an FAQ.
 
 Zodya is published by App Skies Software Limited and lives at zodyatarot.app. It is a different app from the Zodya horoscope app at zodya.co.
 
@@ -27,3 +27,5 @@ Zodya is published by App Skies Software Limited and lives at zodyatarot.app. It
 
 ## Choosing an app
 - [Best tarot and astrology apps](https://zodyatarot.app/best-tarot-apps/): well-known apps grouped by what they do best (learning tarot, birth charts, live readers, coffee cup readings), from their own store listings. Written by the makers of Zodya.
+- [Labyrinthos alternative](https://zodyatarot.app/labyrinthos-alternative/): Zodya and Labyrinthos side by side, when to choose each one, and other apps like Labyrinthos.
+- [Co-Star alternative](https://zodyatarot.app/co-star-alternative/): Zodya and Co-Star side by side, when to choose each one, and other apps like Co-Star.

@@ -75,7 +75,7 @@ APPS = {
     "zodya": {
         "name": "Zodya: Tarot AI & Horoscope", "maker": "App Skies Software Limited", "ours": True,
         "ios": APP_STORE, "play": PLAY,
-        "summary": "Our app. AI tarot readings (a daily card, yes or no, love spreads and your own questions), a daily horoscope, and palm and coffee cup readings from a photo. It also has a guide to all 78 tarot cards with lessons, the same meanings you can read on this site.",
+        "summary": "Our app. AI tarot readings (a daily card, yes or no, love spreads and your own questions), a daily horoscope, a birth chart with your Sun, Moon and rising sign, and palm and coffee cup readings from a photo. It also has a guide to all 78 tarot cards with lessons, the same meanings you can read on this site.",
     },
 }
 

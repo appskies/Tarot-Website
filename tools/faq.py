@@ -9,6 +9,9 @@ FAQ = [
      "Tarot readings (a daily card, yes or no questions, love and relationship spreads and readings for your own question), "
      "a daily horoscope for your sign, coffee cup readings and palm readings from a photo you take, a soulmate drawing and a "
      "love compatibility check. It also has lessons and quizzes on the 78 tarot card meanings."),
+    ("Does Zodya have a birth chart?",
+     "Yes. Enter your birth date, time and place, and Zodya works out your Sun, Moon and rising sign. The rising "
+     "sign needs your birth time and place."),
     ("Is Zodya free?",
      "Zodya is free to download. Some readings and features need a subscription, and new subscribers may be offered a free "
      "trial. A subscription renews automatically unless you cancel it at least 24 hours before the renewal date in your "
